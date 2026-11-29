@@ -135,7 +135,7 @@
   }
 
   /* ------------------------- render ------------------------- */
-  const SERVICIO_TECNICO = /\b(pc|computador|computadora|notebook|laptop|bios|pasta termica|formateo|windows|tecnic|reparacion)/;
+  const SERVICIO_TECNICO = /\b(pc|computador|computadora|notebook|laptop|bios|pasta termica|formateo|windows|office|tecnic|reparacion)/;
   const TAG_CORTO = { DISPONIBLE: "Disponible", POCAS_UNIDADES: "Últimas", SIN_STOCK: "Consultar" };
 
   function iconoCategoria(nombre) {
