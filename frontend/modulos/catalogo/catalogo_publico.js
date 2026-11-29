@@ -135,6 +135,7 @@
   }
 
   /* ------------------------- render ------------------------- */
+  const SERVICIO_TECNICO = /\b(pc|computador|computadora|notebook|laptop|bios|pasta termica|formateo|windows|tecnic|reparacion)/;
   const TAG_CORTO = { DISPONIBLE: "Disponible", POCAS_UNIDADES: "Últimas", SIN_STOCK: "Consultar" };
 
   function iconoCategoria(nombre) {
@@ -403,7 +404,9 @@
   function cardItem(item, clase) {
     const img = safeUrl(item.imagen || item.imagen_url);
     const ver = `${clase}:${item.id}`;
-    const ph = clase === "servicio" || item.es_servicio || !item.categoria_nombre || /impresi|fotocop|servicio/i.test(item.categoria_nombre || "")
+    const ph = SERVICIO_TECNICO.test(normalizar(`${item.nombre} ${item.descripcion || ""}`)) && (clase === "servicio" || item.es_servicio)
+      ? "fa-screwdriver-wrench"
+      : clase === "servicio" || item.es_servicio || !item.categoria_nombre || /impresi|fotocop|servicio/i.test(item.categoria_nombre || "")
       ? "fa-print" : iconoCategoria(item.categoria_nombre);
     const media = img
       ? `<img class="cp-card-img" src="${esc(img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;cp-card-ph&quot;><i class=&quot;fa-solid ${ph}&quot;></i></div>'">`
@@ -434,7 +437,7 @@
   function seccion(id, titulo, icono, items) {
     return `
       <section class="cp-section" id="${id}">
-        <div class="cp-section-head"><h2><i class="fa-solid ${icono}"></i>${esc(titulo)}</h2><span>${items.length} ${items.length === 1 ? "producto" : "productos"}</span></div>
+        <div class="cp-section-head"><h2><i class="fa-solid ${icono}"></i>${esc(titulo)}</h2><span>${items.length} ${/^servicio/.test(id) ? (items.length === 1 ? "servicio" : "servicios") : (items.length === 1 ? "producto" : "productos")}</span></div>
         <div class="cp-grid">${items.join("")}</div>
       </section>`;
   }
@@ -463,7 +466,12 @@
         html += seccion(`cat-${key}`, g.nombre || "Otros", iconoCategoria(g.nombre), g.items.map((p) => cardItem(p, "producto")));
       });
       if (servicios.length) {
-        html += seccion("servicios", "Impresiones y servicios", "fa-print", servicios.map((s) => cardItem(s, s.clase)));
+        // Servicio tecnico de computadoras va en su propio bloque; el resto (impresiones, fotocopias...) en otro.
+        const esTecnico = (x) => SERVICIO_TECNICO.test(normalizar(`${x.nombre} ${x.descripcion || ""}`));
+        const tecnicos = servicios.filter(esTecnico);
+        const otros = servicios.filter((x) => !esTecnico(x));
+        if (otros.length) html += seccion("servicios", "Impresiones y servicios", "fa-print", otros.map((x) => cardItem(x, x.clase)));
+        if (tecnicos.length) html += seccion("servicio-tecnico", "Servicio técnico de computadoras", "fa-screwdriver-wrench", tecnicos.map((x) => cardItem(x, x.clase)));
       }
     }
 
