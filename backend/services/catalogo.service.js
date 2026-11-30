@@ -475,7 +475,8 @@ async function crearPedido(queryable, config, payload = {}) {
   const nota = toText(payload.nota, "", 1000);
 
   if (!nombre) throw Object.assign(new Error("Escribí tu nombre"), { status: 400 });
-  if (!telefono || telefono.replace(/\D/g, "").length < 6) {
+  // Con WhatsApp el numero del cliente llega en el propio mensaje, asi que el telefono es opcional.
+  if (!config.whatsapp && (!telefono || telefono.replace(/\D/g, "").length < 6)) {
     throw Object.assign(new Error("Escribí un teléfono válido para poder responderte"), { status: 400 });
   }
 
@@ -583,7 +584,7 @@ function buildWhatsappText(config, pedido) {
   }
   lines.push("");
   lines.push(`Nombre: ${pedido.cliente_nombre}`);
-  lines.push(`Teléfono: ${pedido.cliente_telefono}`);
+  if (pedido.cliente_telefono) lines.push(`Teléfono: ${pedido.cliente_telefono}`);
   return lines.join("\n");
 }
 

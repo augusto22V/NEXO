@@ -627,10 +627,10 @@
             <label for="pNombre">Tu nombre</label>
             <input id="pNombre" name="nombre" required maxlength="160" autocomplete="name" value="${esc(guardado.nombre || "")}">
           </div>
-          <div class="cp-field">
+          ${state.data.config.whatsapp ? "" : `<div class="cp-field">
             <label for="pTelefono">Tu teléfono / WhatsApp</label>
             <input id="pTelefono" name="telefono" required maxlength="40" inputmode="tel" autocomplete="tel" placeholder="Ej. 0981 123 456" value="${esc(guardado.telefono || "")}">
-          </div>
+          </div>`}
           <div class="cp-field">
             <label for="pNota">${esConsulta ? "Tu consulta" : "Nota (opcional)"}</label>
             <textarea id="pNota" name="nota" rows="3" maxlength="1000" placeholder="${esConsulta ? "Ej. ¿Tienen este cuaderno en tapa dura?" : "Ej. Paso a retirar mañana a la tarde"}"></textarea>
@@ -689,12 +689,12 @@
     if (state.enviando) return;
     const form = event.target;
     const nombre = form.nombre.value.trim();
-    const telefono = form.telefono.value.trim();
+    const telefono = form.telefono ? form.telefono.value.trim() : "";
     const nota = form.nota.value.trim();
     const items = itemsCarrito();
 
     if (!nombre) return conservarFormulario(() => renderPedido("Escribí tu nombre."));
-    if (telefono.replace(/\D/g, "").length < 6) return conservarFormulario(() => renderPedido("Escribí un teléfono válido para poder responderte."));
+    if (form.telefono && telefono.replace(/\D/g, "").length < 6) return conservarFormulario(() => renderPedido("Escribí un teléfono válido para poder responderte."));
     if (!items.length && !nota) return conservarFormulario(() => renderPedido("Agregá algún producto o escribí tu consulta."));
 
     try { localStorage.setItem("catalogo_cliente", JSON.stringify({ nombre, telefono })); } catch (_) { /* nada */ }
@@ -753,7 +753,7 @@
     if (nota) { lineas.push(""); lineas.push(state.tipo === "CONSULTA" && !items.length ? nota : `Nota: ${nota}`); }
     lineas.push("");
     lineas.push(`Nombre: ${nombre}`);
-    lineas.push(`Teléfono: ${telefono}`);
+    if (telefono) lineas.push(`Teléfono: ${telefono}`);
     return lineas.join("\n");
   }
 
