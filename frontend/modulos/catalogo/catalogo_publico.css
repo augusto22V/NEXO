@@ -485,3 +485,14 @@ a.cp-info:hover, button.cp-info:hover { border-color: var(--cp-primary); }
   .cp-main { max-width: none; padding: 0; }
   .cp-main > .cp-section:first-child, .cp-main > .cp-note:first-child { margin-top: 14px; }
 }
+
+/* Ofertas: cartel rojo grande sobre el nombre */
+.cp-oferta {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px;
+  background: #e11d2e; color: #fff; font-weight: 900; font-size: 17px; letter-spacing: .06em;
+  padding: 4px 12px; border-radius: 8px; line-height: 1.2; box-shadow: 0 2px 8px rgba(225,29,46,.35);
+}
+.cp-oferta.grande { font-size: 22px; padding: 6px 16px; margin: 2px 0 4px; }
+.cp-card.is-oferta { border: 2px solid #e11d2e; }
+.cp-card.is-oferta .cp-price { color: #e11d2e; font-size: 19px; }
+#ofertas .cp-section-head h2 i { color: #e11d2e; }

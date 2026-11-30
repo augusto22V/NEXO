@@ -135,6 +135,9 @@
   }
 
   /* ------------------------- render ------------------------- */
+  // Un producto esta en oferta cuando en el sistema su nombre o su descripcion dice "OFERTA".
+  const esOferta = (item) => /\boferta\b/.test(normalizar(`${item.nombre || ""} ${item.descripcion || ""}`));
+  const sinPalabraOferta = (texto) => String(texto || "").replace(/^\s*oferta\b[\s:.!¡\-]*/i, "").trim();
   const SERVICIO_TECNICO = /\b(pc|computador|computadora|notebook|laptop|bios|pasta termica|formateo|windows|office|tecnic|reparacion)/;
   const TAG_CORTO = { DISPONIBLE: "Disponible", POCAS_UNIDADES: "Últimas", SIN_STOCK: "Consultar" };
 
@@ -412,16 +415,20 @@
       ? `<img class="cp-card-img" src="${esc(img)}" alt="" loading="lazy" onerror="this.outerHTML='<div class=&quot;cp-card-ph&quot;><i class=&quot;fa-solid ${ph}&quot;></i></div>'">`
       : `<div class="cp-card-ph"><i class="fa-solid ${ph}"></i></div>`;
     const d = item.disponibilidad ? (DISPONIBILIDAD[item.disponibilidad] || DISPONIBILIDAD.DISPONIBLE) : null;
+    const oferta = esOferta(item);
+    const nombre = oferta ? sinPalabraOferta(item.nombre) || item.nombre : item.nombre;
+    const desc = oferta ? sinPalabraOferta(item.descripcion) : item.descripcion;
     return `
-      <article class="cp-card">
+      <article class="cp-card${oferta ? " is-oferta" : ""}">
         <div class="cp-card-media">
           <button type="button" data-ver="${ver}" class="cp-card-media-btn" aria-label="Ver ${esc(item.nombre)}">${media}</button>
           <button type="button" data-ver="${ver}" class="cp-zoom" aria-label="Ver grande"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
           ${d ? `<span class="cp-tag ${d.clase}"><i class="fa-solid ${d.icono}"></i>${TAG_CORTO[item.disponibilidad] || d.texto}</span>` : ""}
         </div>
         <div class="cp-card-body">
-          <h3 class="cp-card-name">${esc(item.nombre)}</h3>
-          ${item.descripcion ? `<p class="cp-card-desc">${esc(item.descripcion)}</p>` : ""}
+          ${oferta ? `<div class="cp-oferta"><i class="fa-solid fa-fire"></i>OFERTA</div>` : ""}
+          <h3 class="cp-card-name">${esc(nombre)}</h3>
+          ${desc ? `<p class="cp-card-desc">${esc(desc)}</p>` : ""}
           <button type="button" class="cp-more" data-ver="${ver}">Ver más</button>
           <div class="cp-card-foot">
             ${precioHtml(item.precio, item.precio_texto)}
@@ -462,6 +469,11 @@
       const titulo = { menor: "Menor precio primero", mayor: "Mayor precio primero", nombre: "Ordenado de la A a la Z" }[state.orden];
       html = seccion("resultados", titulo, "fa-arrow-down-wide-short", todos.map((x) => cardItem(x.item, x.clase)));
     } else {
+      // Las ofertas se repiten arriba de todo para que se vean primero.
+      const ofertas = productos.filter(esOferta);
+      if (ofertas.length && state.categoria === "todas" && !state.filtro) {
+        html += seccion("ofertas", "Ofertas", "fa-fire", ofertas.map((p) => cardItem(p, "producto")));
+      }
       grupos.forEach((g, key) => {
         html += seccion(`cat-${key}`, g.nombre || "Otros", iconoCategoria(g.nombre), g.items.map((p) => cardItem(p, "producto")));
       });
@@ -500,12 +512,13 @@
       <div class="cp-detail">
         ${img ? `<img class="cp-detail-img" src="${esc(img)}" alt="">` : ""}
         <div class="cp-detail-cat">${esc(p.categoria_nombre || "Servicio")}</div>
-        <h2 id="detalleNombre">${esc(p.nombre)}</h2>
+        ${esOferta(p) ? `<div class="cp-oferta grande"><i class="fa-solid fa-fire"></i>OFERTA</div>` : ""}
+        <h2 id="detalleNombre">${esc(esOferta(p) ? sinPalabraOferta(p.nombre) || p.nombre : p.nombre)}</h2>
         <div class="cp-detail-row">
           ${precioHtml(p.precio, p.precio_texto)}
           ${p.disponibilidad ? badgeHtml(p.disponibilidad) : ""}
         </div>
-        ${p.descripcion ? `<p class="cp-detail-desc">${esc(p.descripcion)}</p>` : ""}
+        ${(esOferta(p) ? sinPalabraOferta(p.descripcion) : p.descripcion) ? `<p class="cp-detail-desc">${esc(esOferta(p) ? sinPalabraOferta(p.descripcion) : p.descripcion)}</p>` : ""}
         ${p.codigo ? `<div class="cp-detail-meta">Código: ${esc(p.codigo)}</div>` : ""}
         <div class="cp-actions">
           <div class="cp-detail-row">
