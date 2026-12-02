@@ -218,7 +218,11 @@
             <span><i class="fa-solid fa-layer-group"></i> Categorías <b id="catActual"></b></span>
             <span class="cp-cat-toggle-txt"><span id="catToggleTxt">Ocultar</span> <i class="fa-solid fa-chevron-up"></i></span>
           </button>
-          <nav class="cp-chips" id="chips" aria-label="Categorías"></nav>
+          <div class="cp-chips-wrap" id="chipsWrap">
+            <button type="button" class="cp-chips-arrow izq" id="chipsIzq" aria-label="Ver categorías anteriores" tabindex="-1"><i class="fa-solid fa-chevron-left"></i></button>
+            <nav class="cp-chips" id="chips" aria-label="Categorías"></nav>
+            <button type="button" class="cp-chips-arrow der" id="chipsDer" aria-label="Ver más categorías" tabindex="-1"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
         </div>
       </div>
 
@@ -324,6 +328,7 @@
     let oculta = false;
     try { oculta = localStorage.getItem("catalogo_cat_oculta") === "1"; } catch (_) { /* nada */ }
     ponerCategoriasOcultas(oculta);
+    montarDeslizarChips();
     renderChips();
     renderContenido();
   }
@@ -379,6 +384,25 @@
     $("catToggleTxt").textContent = cerrada ? "Mostrar" : "Ocultar";
   }
 
+  /** En celular las categorias se deslizan con el dedo; las flechas avisan que hay mas y tambien sirven para moverlas. */
+  function actualizarFlechasChips() {
+    const nav = $("chips");
+    const wrap = $("chipsWrap");
+    if (!nav || !wrap) return;
+    const max = nav.scrollWidth - nav.clientWidth;
+    wrap.classList.toggle("hay-izq", nav.scrollLeft > 4);
+    wrap.classList.toggle("hay-der", max > 4 && nav.scrollLeft < max - 4);
+  }
+
+  function montarDeslizarChips() {
+    const nav = $("chips");
+    const mover = (dir) => nav.scrollBy({ left: dir * Math.max(120, nav.clientWidth * 0.7), behavior: "smooth" });
+    $("chipsIzq").addEventListener("click", () => mover(-1));
+    $("chipsDer").addEventListener("click", () => mover(1));
+    nav.addEventListener("scroll", actualizarFlechasChips, { passive: true });
+    window.addEventListener("resize", actualizarFlechasChips);
+  }
+
   function renderChips() {
     const data = state.data;
     const chip = (cat, nombre, icono, extra = "") =>
@@ -386,7 +410,10 @@
     const chips = [chip("todas", "Todo", "fa-border-all")];
     data.categorias.forEach((cat) => chips.push(chip(String(cat.id), cat.nombre, iconoCategoria(cat.nombre))));
     if (data.servicios.length) chips.push(chip("servicios", "Impresiones y servicios", "fa-print"));
+    const scrollPrevio = $("chips").scrollLeft;
     $("chips").innerHTML = chips.join("");
+    $("chips").scrollLeft = scrollPrevio;
+    actualizarFlechasChips();
     const activo = $("chips").querySelector(".cp-chip.active");
     $("catActual").textContent = activo ? "· " + activo.textContent.trim() : "";
     sincronizarFiltros();
