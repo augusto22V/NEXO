@@ -18,6 +18,10 @@ const PAGINA = path.join(FRONTEND, "modulos/catalogo/catalogo_publico.html");
 
 app.disable("x-powered-by");
 app.set("trust proxy", true);
+
+// Webhook de WhatsApp (respuestas automaticas). Va antes de express.json: usa el cuerpo crudo.
+app.use("/api/whatsapp", require("./routes/whatsapp.routes"));
+
 app.use(express.json({ limit: "200kb" }));
 
 app.get("/api/health", (_req, res) => {

@@ -84,6 +84,8 @@ app.use("/recursos", servirDesdeBase("/recursos"));
 ============================== */
 
 app.use(cors({ origin: true, credentials: true }));
+// Webhook de WhatsApp (respuestas automaticas). Va antes de express.json: usa el cuerpo crudo.
+app.use("/api/whatsapp", require("./routes/whatsapp.routes"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());

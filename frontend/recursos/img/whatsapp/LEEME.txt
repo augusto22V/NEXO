@@ -1,0 +1,2 @@
+Imagenes que manda el bot de WhatsApp (ver backend/config/whatsapp_bot.config.js).
+Poner aca la foto de formas de pago con el nombre: metodos_pago.jpg
