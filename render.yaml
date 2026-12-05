@@ -28,3 +28,12 @@ services:
         value: "true"        # en internet corre solo el catalogo; el sistema completo sigue en la PC
       - key: CATALOGO_WHATSAPP
         value: "595986210051" # WhatsApp que recibe los pedidos si no hay otro cargado en el catalogo
+      # Bot de respuestas automaticas por la API de WhatsApp (ver WHATSAPP_BOT.md)
+      - key: WHATSAPP_TOKEN
+        sync: false          # token de acceso de Meta
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false          # "Phone Number ID" que muestra Meta
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false          # palabra secreta inventada, la misma que se pone en Meta
+      - key: WHATSAPP_APP_SECRET
+        sync: false          # "Clave secreta de la app" en Meta (Configuracion de la app > Basica)
